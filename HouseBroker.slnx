@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HouseBroker.Api/HouseBroker.Api.csproj" />
+    <Project Path="src/HouseBroker.Application/HouseBroker.Application.csproj" />
+    <Project Path="src/HouseBroker.Domain/HouseBroker.Domain.csproj" />
+    <Project Path="src/HouseBroker.Infrastructure/HouseBroker.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HouseBroker.Tests/HouseBroker.Tests.csproj" />
+  </Folder>
+</Solution>

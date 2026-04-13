@@ -1,0 +1,25 @@
+## .NET
+bin/
+obj/
+out/
+*.user
+*.suo
+*.cache
+*.log
+.vs/
+TestResults/
+*.trx
+coverage/
+*.DotSettings.user
+
+## Tooling
+.idea/
+*.swp
+*~
+
+## Secrets
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+**/secrets.json
