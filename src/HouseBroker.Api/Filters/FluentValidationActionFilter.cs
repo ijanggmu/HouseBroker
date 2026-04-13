@@ -34,7 +34,7 @@ public sealed class FluentValidationActionFilter : IAsyncActionFilter
             }
 
             var validationContext = new ValidationContext<object>(argument);
-            var validationResult = await validator.ValidateAsync(validationContext, context.HttpContext.RequestAborted).ConfigureAwait(false);
+            var validationResult = await validator.ValidateAsync(validationContext, context.HttpContext.RequestAborted);
             if (validationResult is null || validationResult.IsValid)
             {
                 continue;
@@ -63,6 +63,6 @@ public sealed class FluentValidationActionFilter : IAsyncActionFilter
             return;
         }
 
-        await next().ConfigureAwait(false);
+        await next();
     }
 }

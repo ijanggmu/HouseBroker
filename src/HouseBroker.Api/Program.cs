@@ -36,7 +36,7 @@ try
 {
     Log.Information("Starting House Broker API ({Environment})", app.Environment.EnvironmentName);
 
-    await DatabaseSeeder.SeedAsync(app.Services).ConfigureAwait(false);
+    await DatabaseSeeder.SeedAsync(app.Services);
 
     app.UseExceptionHandler();
 

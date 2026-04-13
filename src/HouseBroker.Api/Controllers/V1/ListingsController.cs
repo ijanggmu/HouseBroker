@@ -19,7 +19,7 @@ public sealed class ListingsController(
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Search([FromQuery] ListingSearchQuery query, CancellationToken cancellationToken)
     {
-        var results = await listings.SearchAsync(query, cancellationToken).ConfigureAwait(false);
+        var results = await listings.SearchAsync(query, cancellationToken);
         return HandleServiceResult(results);
     }
 
@@ -29,7 +29,7 @@ public sealed class ListingsController(
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var listing = await listings.GetForViewerAsync(id, CurrentUserId, IsBroker, cancellationToken).ConfigureAwait(false);
+        var listing = await listings.GetForViewerAsync(id, CurrentUserId, IsBroker, cancellationToken);
         return HandleServiceResult(listing);
     }
 
@@ -42,7 +42,7 @@ public sealed class ListingsController(
     {
         var userId = CurrentUserId!;
         var broker = CurrentBrokerProfile!;
-        var created = await listings.CreateAsync(request, userId, broker, cancellationToken).ConfigureAwait(false);
+        var created = await listings.CreateAsync(request, userId, broker, cancellationToken);
         return HandleServiceResult(created, value => CreatedResponse(nameof(GetById), new { id = value.Id }, value));
     }
 
@@ -56,7 +56,7 @@ public sealed class ListingsController(
     {
         var userId = CurrentUserId!;
         var broker = CurrentBrokerProfile!;
-        var updated = await listings.UpdateAsync(id, request, userId, broker, cancellationToken).ConfigureAwait(false);
+        var updated = await listings.UpdateAsync(id, request, userId, broker, cancellationToken);
         return HandleServiceResult(updated);
     }
 
@@ -66,7 +66,7 @@ public sealed class ListingsController(
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        var deleted = await listings.DeleteAsync(id, CurrentUserId!, cancellationToken).ConfigureAwait(false);
+        var deleted = await listings.DeleteAsync(id, CurrentUserId!, cancellationToken);
         return HandleServiceResult(deleted, _ => NoContent());
     }
 }

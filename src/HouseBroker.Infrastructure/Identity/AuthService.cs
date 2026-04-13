@@ -34,7 +34,7 @@ public sealed class AuthService : IAuthService
             PhoneNumber = request.Phone
         };
 
-        var create = await _users.CreateAsync(user, request.Password).ConfigureAwait(false);
+        var create = await _users.CreateAsync(user, request.Password);
         if (!create.Succeeded)
         {
             var errors = create.Errors
@@ -44,26 +44,26 @@ public sealed class AuthService : IAuthService
             return ServiceResult<AuthResponse>.Fail(ServiceErrorType.Validation, "Registration failed.", errors);
         }
 
-        await _users.AddToRoleAsync(user, request.Role).ConfigureAwait(false);
-        var auth = await BuildAuthResponseAsync(user, request.Email).ConfigureAwait(false);
+        await _users.AddToRoleAsync(user, request.Role);
+        var auth = await BuildAuthResponseAsync(user, request.Email);
         return ServiceResult<AuthResponse>.Success(auth, "User registered successfully.");
     }
 
     public async Task<ServiceResult<AuthResponse>> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
-        var user = await _users.FindByEmailAsync(request.Email).ConfigureAwait(false);
+        var user = await _users.FindByEmailAsync(request.Email);
         if (user is null)
         {
             return InvalidCredentials();
         }
 
-        var valid = await _users.CheckPasswordAsync(user, request.Password).ConfigureAwait(false);
+        var valid = await _users.CheckPasswordAsync(user, request.Password);
         if (!valid)
         {
             return InvalidCredentials();
         }
 
-        var auth = await BuildAuthResponseAsync(user, request.Email).ConfigureAwait(false);
+        var auth = await BuildAuthResponseAsync(user, request.Email);
         return ServiceResult<AuthResponse>.Success(auth, "Login successful.");
     }
 
@@ -77,7 +77,7 @@ public sealed class AuthService : IAuthService
 
     private async Task<AuthResponse> BuildAuthResponseAsync(ApplicationUser user, string fallbackEmail)
     {
-        var roles = (await _users.GetRolesAsync(user).ConfigureAwait(false)).ToArray();
+        var roles = (await _users.GetRolesAsync(user)).ToArray();
         var token = _tokens.CreateAccessToken(user.Id, user.Email ?? fallbackEmail, roles);
 
         return new AuthResponse

@@ -31,14 +31,14 @@ public sealed class ListingService : IListingService
     {
         if (isBroker && !string.IsNullOrWhiteSpace(userId))
         {
-            var brokerView = await GetForBrokerAsync(id, userId, cancellationToken).ConfigureAwait(false);
+            var brokerView = await GetForBrokerAsync(id, userId, cancellationToken);
             if (brokerView is not null)
             {
                 return ServiceResult<object>.Success(brokerView);
             }
         }
 
-        var pub = await GetPublicAsync(id, cancellationToken).ConfigureAwait(false);
+        var pub = await GetPublicAsync(id, cancellationToken);
         return pub is null
             ? ServiceResult<object>.Fail(ServiceErrorType.NotFound, "Listing not found.")
             : ServiceResult<object>.Success(pub);
@@ -47,26 +47,26 @@ public sealed class ListingService : IListingService
     public async Task<PublicListingDto?> GetPublicAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var cacheKey = $"listing-public:{id}";
-        var cached = await _cache.GetAsync<PublicListingDto>(cacheKey, cancellationToken).ConfigureAwait(false);
+        var cached = await _cache.GetAsync<PublicListingDto>(cacheKey, cancellationToken);
         if (cached is not null)
         {
             return cached;
         }
 
-        var entity = await _repository.GetByIdWithImagesAsync(id, cancellationToken).ConfigureAwait(false);
+        var entity = await _repository.GetByIdWithImagesAsync(id, cancellationToken);
         if (entity is null || !entity.IsPublished)
         {
             return null;
         }
 
         var dto = MapPublic(entity);
-        await _cache.SetAsync(cacheKey, dto, TimeSpan.FromMinutes(2), cancellationToken).ConfigureAwait(false);
+        await _cache.SetAsync(cacheKey, dto, TimeSpan.FromMinutes(2), cancellationToken);
         return dto;
     }
 
     public async Task<BrokerListingDto?> GetForBrokerAsync(Guid id, string brokerUserId, CancellationToken cancellationToken = default)
     {
-        var entity = await _repository.GetByIdWithImagesAsync(id, cancellationToken).ConfigureAwait(false);
+        var entity = await _repository.GetByIdWithImagesAsync(id, cancellationToken);
         if (entity is null || entity.BrokerId != brokerUserId)
         {
             return null;
@@ -78,7 +78,7 @@ public sealed class ListingService : IListingService
     public async Task<ServiceResult<PagedResult<PublicListingDto>>> SearchAsync(ListingSearchQuery query, CancellationToken cancellationToken = default)
     {
         var cacheKey = $"{SearchCachePrefix}{query.City}|{query.Location}|{query.MinPrice}|{query.MaxPrice}|{query.PropertyType}|{query.Page}|{query.PageSize}";
-        var cached = await _cache.GetAsync<PagedResult<PublicListingDto>>(cacheKey, cancellationToken).ConfigureAwait(false);
+        var cached = await _cache.GetAsync<PagedResult<PublicListingDto>>(cacheKey, cancellationToken);
         if (cached is not null)
         {
             return ServiceResult<PagedResult<PublicListingDto>>.Success(cached);
@@ -93,8 +93,7 @@ public sealed class ListingService : IListingService
                 onlyPublished: true,
                 query.Page,
                 query.PageSize,
-                cancellationToken)
-            .ConfigureAwait(false);
+                cancellationToken);
 
         var result = new PagedResult<PublicListingDto>
         {
@@ -104,7 +103,7 @@ public sealed class ListingService : IListingService
             TotalCount = page.TotalCount
         };
 
-        await _cache.SetAsync(cacheKey, result, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+        await _cache.SetAsync(cacheKey, result, TimeSpan.FromSeconds(30), cancellationToken);
         return ServiceResult<PagedResult<PublicListingDto>>.Success(result);
     }
 
@@ -114,7 +113,7 @@ public sealed class ListingService : IListingService
         BrokerProfileSnapshot broker,
         CancellationToken cancellationToken = default)
     {
-        var commission = await _commissionEngine.CalculateAsync(request.Price, cancellationToken).ConfigureAwait(false);
+        var commission = await _commissionEngine.CalculateAsync(request.Price, cancellationToken);
 
         var listingId = Guid.NewGuid();
         var listing = new PropertyListing
@@ -149,7 +148,7 @@ public sealed class ListingService : IListingService
             }).ToList()
         };
 
-        await _repository.AddAsync(listing, cancellationToken).ConfigureAwait(false);
+        await _repository.AddAsync(listing, cancellationToken);
         InvalidateSearchCache();
         return ServiceResult<BrokerListingDto>.Success(MapBroker(listing), "Listing created successfully.");
     }
@@ -161,13 +160,13 @@ public sealed class ListingService : IListingService
         BrokerProfileSnapshot broker,
         CancellationToken cancellationToken = default)
     {
-        var listing = await _repository.GetByIdWithImagesAsync(id, cancellationToken).ConfigureAwait(false);
+        var listing = await _repository.GetByIdWithImagesAsync(id, cancellationToken);
         if (listing is null || listing.BrokerId != brokerUserId)
         {
             return ServiceResult<BrokerListingDto>.Fail(ServiceErrorType.NotFound, "Listing not found.");
         }
 
-        var commission = await _commissionEngine.CalculateAsync(request.Price, cancellationToken).ConfigureAwait(false);
+        var commission = await _commissionEngine.CalculateAsync(request.Price, cancellationToken);
 
         listing.Title = request.Title;
         listing.Description = request.Description;
@@ -202,7 +201,7 @@ public sealed class ListingService : IListingService
             });
         }
 
-        await _repository.UpdateAsync(listing, cancellationToken).ConfigureAwait(false);
+        await _repository.UpdateAsync(listing, cancellationToken);
         InvalidateSearchCache();
         _cache.Remove($"listing-public:{id}");
         return ServiceResult<BrokerListingDto>.Success(MapBroker(listing), "Listing updated successfully.");
@@ -210,13 +209,13 @@ public sealed class ListingService : IListingService
 
     public async Task<ServiceResult<bool>> DeleteAsync(Guid id, string brokerUserId, CancellationToken cancellationToken = default)
     {
-        var listing = await _repository.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+        var listing = await _repository.GetByIdAsync(id, cancellationToken);
         if (listing is null || listing.BrokerId != brokerUserId)
         {
             return ServiceResult<bool>.Fail(ServiceErrorType.NotFound, "Listing not found.");
         }
 
-        await _repository.DeleteAsync(listing, cancellationToken).ConfigureAwait(false);
+        await _repository.DeleteAsync(listing, cancellationToken);
         InvalidateSearchCache();
         _cache.Remove($"listing-public:{id}");
         return ServiceResult<bool>.Success(true, "Listing deleted successfully.");

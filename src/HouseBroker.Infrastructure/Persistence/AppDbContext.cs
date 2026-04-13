@@ -77,7 +77,7 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser>
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         ApplyAuditFields();
-        return await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return await base.SaveChangesAsync(cancellationToken);
     }
 
     public override int SaveChanges()

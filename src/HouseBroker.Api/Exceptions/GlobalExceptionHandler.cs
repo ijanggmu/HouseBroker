@@ -33,7 +33,7 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
         var response = ApiResponse<object>.Fail(safeMessage, errors, traceId);
         httpContext.Response.ContentType = "application/json";
         httpContext.Response.StatusCode = statusCode;
-        await httpContext.Response.WriteAsJsonAsync(response, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await httpContext.Response.WriteAsJsonAsync(response, cancellationToken: cancellationToken);
         return true;
     }
 

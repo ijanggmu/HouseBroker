@@ -23,7 +23,7 @@ public sealed class CommissionEngine : ICommissionEngine
             return new CommissionResult(0m, 0m, 0, now);
         }
 
-        var rates = await _rules.GetActiveRatesBySlabKeyAsync(now, cancellationToken).ConfigureAwait(false);
+        var rates = await _rules.GetActiveRatesBySlabKeyAsync(now, cancellationToken);
 
         var below = rates.GetValueOrDefault(CommissionSlabKeys.BelowFiftyLakh, new CommissionRateSnapshot(CommissionSlabKeys.BelowFiftyLakh, 2.0m, 1, now, null));
         var mid = rates.GetValueOrDefault(CommissionSlabKeys.BetweenFiftyLakhAndOneCrore, new CommissionRateSnapshot(CommissionSlabKeys.BetweenFiftyLakhAndOneCrore, 1.75m, 1, now, null));

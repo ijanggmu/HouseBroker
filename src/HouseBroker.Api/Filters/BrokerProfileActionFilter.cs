@@ -24,7 +24,7 @@ public sealed class BrokerProfileActionFilter : IAsyncActionFilter
             return;
         }
 
-        var brokerProfile = await _brokerProfileProvider.GetAsync(userId, context.HttpContext.RequestAborted).ConfigureAwait(false);
+        var brokerProfile = await _brokerProfileProvider.GetAsync(userId, context.HttpContext.RequestAborted);
         if (brokerProfile is null)
         {
             context.Result = new UnauthorizedResult();
@@ -32,6 +32,6 @@ public sealed class BrokerProfileActionFilter : IAsyncActionFilter
         }
 
         context.HttpContext.Items[BrokerProfileItemKey] = brokerProfile;
-        await next().ConfigureAwait(false);
+        await next();
     }
 }

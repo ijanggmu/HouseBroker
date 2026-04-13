@@ -18,8 +18,7 @@ public sealed class CommissionRateRuleRepository : EfRepository<CommissionRateRu
             .AsNoTracking()
             .Where(x => x.IsActive && x.EffectiveFromUtc <= atUtc && (x.EffectiveToUtc == null || x.EffectiveToUtc > atUtc))
             .OrderByDescending(x => x.Version)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
 
         return rows
             .GroupBy(x => x.SlabKey)

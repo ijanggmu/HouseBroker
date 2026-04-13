@@ -20,14 +20,14 @@ public static class DatabaseSeeder
         var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
         var environment = provider.GetRequiredService<IWebHostEnvironment>();
 
-        await context.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
+        await context.Database.MigrateAsync(cancellationToken);
 
-        await EnsureRolesAsync(roleManager, cancellationToken).ConfigureAwait(false);
-        await EnsureCommissionRulesAsync(context, cancellationToken).ConfigureAwait(false);
+        await EnsureRolesAsync(roleManager, cancellationToken);
+        await EnsureCommissionRulesAsync(context, cancellationToken);
 
         if (environment.IsDevelopment())
         {
-            await EnsureDemoUsersAsync(userManager, cancellationToken).ConfigureAwait(false);
+            await EnsureDemoUsersAsync(userManager, cancellationToken);
         }
     }
 
@@ -35,9 +35,9 @@ public static class DatabaseSeeder
     {
         foreach (var role in new[] { ApplicationRoles.HouseSeeker, ApplicationRoles.Broker })
         {
-            if (!await roleManager.RoleExistsAsync(role).ConfigureAwait(false))
+            if (!await roleManager.RoleExistsAsync(role))
             {
-                await roleManager.CreateAsync(new IdentityRole(role)).ConfigureAwait(false);
+                await roleManager.CreateAsync(new IdentityRole(role));
             }
         }
     }
@@ -45,7 +45,7 @@ public static class DatabaseSeeder
     private static async Task EnsureCommissionRulesAsync(AppDbContext context, CancellationToken cancellationToken)
     {
         var utc = DateTimeOffset.UtcNow;
-        var existing = await context.CommissionRateRules.ToListAsync(cancellationToken).ConfigureAwait(false);
+        var existing = await context.CommissionRateRules.ToListAsync(cancellationToken);
         if (existing.Count > 0)
         {
             var changed = false;
@@ -72,7 +72,7 @@ public static class DatabaseSeeder
 
             if (changed)
             {
-                await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                await context.SaveChangesAsync(cancellationToken);
             }
 
             return;
@@ -104,7 +104,7 @@ public static class DatabaseSeeder
                 IsActive = true
             });
 
-        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await context.SaveChangesAsync(cancellationToken);
     }
 
     private static async Task EnsureDemoUsersAsync(UserManager<ApplicationUser> userManager, CancellationToken cancellationToken)
@@ -116,8 +116,7 @@ public static class DatabaseSeeder
                 displayName: "Demo Broker",
                 phone: "+10000000001",
                 ApplicationRoles.Broker,
-                cancellationToken)
-            .ConfigureAwait(false);
+                cancellationToken);
 
         await EnsureUserAsync(
                 userManager,
@@ -126,8 +125,7 @@ public static class DatabaseSeeder
                 displayName: "Demo Seeker",
                 phone: "+10000000002",
                 ApplicationRoles.HouseSeeker,
-                cancellationToken)
-            .ConfigureAwait(false);
+                cancellationToken);
     }
 
     private static async Task EnsureUserAsync(
@@ -141,7 +139,7 @@ public static class DatabaseSeeder
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var existing = await userManager.FindByEmailAsync(email).ConfigureAwait(false);
+        var existing = await userManager.FindByEmailAsync(email);
         if (existing is not null)
         {
             return;
@@ -157,12 +155,12 @@ public static class DatabaseSeeder
             PhoneNumberConfirmed = phone is not null
         };
 
-        var result = await userManager.CreateAsync(user, password).ConfigureAwait(false);
+        var result = await userManager.CreateAsync(user, password);
         if (!result.Succeeded)
         {
             throw new InvalidOperationException($"Failed to create demo user {email}: {string.Join(',', result.Errors.Select(e => e.Description))}");
         }
 
-        await userManager.AddToRoleAsync(user, role).ConfigureAwait(false);
+        await userManager.AddToRoleAsync(user, role);
     }
 }

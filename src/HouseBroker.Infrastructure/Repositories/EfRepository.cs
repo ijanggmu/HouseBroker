@@ -19,23 +19,23 @@ public abstract class EfRepository<TEntity, TKey> : IRepository<TEntity, TKey>
     }
 
     public virtual async Task<TEntity?> GetByIdAsync(TKey id, CancellationToken cancellationToken = default)
-        => await Set.FindAsync([id], cancellationToken).ConfigureAwait(false);
+        => await Set.FindAsync([id], cancellationToken);
 
     public virtual async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
         Set.Add(entity);
-        await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await Db.SaveChangesAsync(cancellationToken);
     }
 
     public virtual async Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
         Set.Update(entity);
-        await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await Db.SaveChangesAsync(cancellationToken);
     }
 
     public virtual async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
         Set.Remove(entity);
-        await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await Db.SaveChangesAsync(cancellationToken);
     }
 }

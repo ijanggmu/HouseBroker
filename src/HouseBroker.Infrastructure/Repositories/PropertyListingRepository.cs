@@ -17,8 +17,7 @@ public sealed class PropertyListingRepository : EfRepository<PropertyListing, Gu
     {
         return await Db.PropertyListings
             .Include(x => x.Images)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
-            .ConfigureAwait(false);
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
     public async Task<PagedResult<PropertyListing>> SearchAsync(
@@ -64,15 +63,14 @@ public sealed class PropertyListingRepository : EfRepository<PropertyListing, Gu
             query = query.Where(x => x.IsPublished);
         }
 
-        var totalCount = await query.CountAsync(cancellationToken).ConfigureAwait(false);
+        var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
             .OrderByDescending(x => x.CreatedOnUtc)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Include(x => x.Images)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
 
         return new PagedResult<PropertyListing>
         {

@@ -13,7 +13,7 @@ public sealed class BrokerProfileProvider : IBrokerProfileProvider
     public async Task<BrokerProfileSnapshot?> GetAsync(string userId, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var user = await _users.FindByIdAsync(userId).ConfigureAwait(false);
+        var user = await _users.FindByIdAsync(userId);
         return user is null ? null : new BrokerProfileSnapshot(user.DisplayName, user.Email ?? string.Empty, user.PhoneNumber);
     }
 }

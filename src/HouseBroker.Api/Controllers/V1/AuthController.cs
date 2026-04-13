@@ -18,7 +18,7 @@ public sealed class AuthController(IAuthService authService) : BaseApiController
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
     {
-        var result = await authService.RegisterAsync(request, cancellationToken).ConfigureAwait(false);
+        var result = await authService.RegisterAsync(request, cancellationToken);
         return HandleServiceResult(result, value => Created("/api/v1/auth/me", ApiResponse<AuthResponse>.Ok(value, result.Message)));
     }
 
@@ -29,15 +29,16 @@ public sealed class AuthController(IAuthService authService) : BaseApiController
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
-        var result = await authService.LoginAsync(request, cancellationToken).ConfigureAwait(false);
+        var result = await authService.LoginAsync(request, cancellationToken);
         return HandleServiceResult(result);
     }
 
     [Authorize]
     [HttpGet("me")]
     [ProducesResponseType(typeof(ApiResponse<CurrentUserResponse>), StatusCodes.Status200OK)]
-    public IActionResult Me()
+    public IActionResult Me(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         return OkResponse(authService.GetCurrentUser(User));
     }
 }
