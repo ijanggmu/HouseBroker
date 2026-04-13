@@ -101,6 +101,19 @@ docker compose down -v
 | `broker@demo.local` | `Broker!234` | `Broker` |
 | `seeker@demo.local` | `Seeker!234` | `HouseSeeker` |
 
+## Health check
+
+- Endpoint: `GET /health`
+- Purpose: lightweight service liveness signal for containers, orchestrators, and uptime probes.
+- Response example:
+
+```json
+{
+  "status": "Healthy",
+  "totalDurationMs": 0.4
+}
+```
+
 ## Configuration
 
 ### Database
@@ -115,6 +128,7 @@ docker compose down -v
 | `Jwt:Audience` | Token audience |
 | `Jwt:SigningKey` | Symmetric key (keep in secrets for anything beyond local demos) |
 | `Jwt:ExpiryMinutes` | Token lifetime |
+| `Jwt:RefreshTokenExpiryDays` | Refresh token lifetime in days |
 
 For local overrides, prefer user secrets:
 
@@ -154,7 +168,10 @@ Pagination defaults for listing search:
 |---|---|---|---|
 | POST | `/auth/register` | Anonymous | Register as `HouseSeeker` or `Broker` |
 | POST | `/auth/login` | Anonymous | Returns JWT |
+| POST | `/auth/refresh` | Anonymous | Rotates refresh token and issues a new access token |
+| POST | `/auth/revoke` | Bearer | Revokes the current user refresh token |
 | GET | `/auth/me` | Bearer | Returns id/email/roles |
+| GET | `/health` | Anonymous | Service liveness probe |
 | GET | `/listings/search` | Anonymous | Filter by `city`, `location`, `minPrice`, `maxPrice`, `propertyType`, `page`, `pageSize` |
 | GET | `/listings/{id}` | Anonymous | Public detail; broker gets broker DTO only for own listing |
 | POST | `/listings` | Broker | Create listing |
@@ -177,6 +194,16 @@ Commission slab boundaries (assignment):
 
 Commission percentages are stored in MSSQL table `CommissionRateRules` (`SlabKey` → `RatePercent`).
 
+## Refresh token flow
+
+- `POST /api/v1/auth/login` and `POST /api/v1/auth/register` now return:
+  - short-lived `accessToken`
+  - long-lived `refreshToken`
+  - `refreshTokenExpiresAtUtc`
+- `POST /api/v1/auth/refresh` accepts `refreshToken` and rotates it (old token becomes invalid).
+- `POST /api/v1/auth/revoke` clears the current user's refresh token (logout-style revoke).
+- Refresh tokens are stored as SHA-256 hashes in the user table (not plain text).
+
 ## Notes on the Domain model
 
 Entities inherit `BaseEntity<TKey>` in `HouseBroker.Domain.Common` to standardize identity:
@@ -193,11 +220,10 @@ Entities inherit `BaseEntity<TKey>` in `HouseBroker.Domain.Common` to standardiz
 | Demo users missing | Ensure `ASPNETCORE_ENVIRONMENT=Development` |
 | Docker SQL never becomes healthy | Check `SA_PASSWORD` complexity and avoid special characters that need extra shell escaping |
 
-## Suggestions (to make this easier)
+## Recommended production enhancements
 
-1. Add `docker compose` for SQL Server so onboarding is one command and does not depend on LocalDB.
-2. Add `HealthChecks` (`/health`, `/ready`) to help with deployments and basic ops checks.
-3. Add OpenTelemetry (traces/metrics) so the `traceId` correlates logs with requests in real environments.
-4. Add integration tests using Testcontainers for MSSQL to validate migrations/repositories in CI.
-5. Tighten CORS for production (explicit allowed origins) instead of `AllowAnyOrigin`.
-
+- **Object storage for listing media**: move from URL-only images to managed uploads with MinIO/S3-compatible buckets, presigned upload URLs, virus scan hooks, and lifecycle policies.
+- **Secret management**: use HashiCorp Vault (or cloud secret manager) for `Jwt:SigningKey`, database credentials, and third-party keys; avoid long-lived secrets in env files.
+- **Health/readiness checks**: extend `/health` with dependency checks (SQL, cache, object storage) and expose separate readiness/liveness endpoints for orchestrators.
+- **Observability**: add OpenTelemetry traces/metrics, centralized log shipping, and alerting on auth failures, 5xx rates, and latency SLAs.
+- **Resilience patterns**: introduce retry/circuit-breaker policies (Polly) for external dependencies and idempotency keys for critical mutation endpoints.

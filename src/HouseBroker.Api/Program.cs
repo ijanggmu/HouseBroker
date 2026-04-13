@@ -9,9 +9,11 @@ using HouseBroker.Infrastructure;
 using HouseBroker.Infrastructure.Persistence;
 using HouseBroker.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -27,6 +29,7 @@ ConfigureProblemDetails(builder.Services);
 ConfigureMvc(builder.Services);
 ConfigureSwagger(builder.Services);
 ConfigureCors(builder.Services);
+ConfigureHealthChecks(builder.Services);
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
@@ -52,6 +55,18 @@ try
     app.UseRateLimiter();
     app.UseAuthentication();
     app.UseAuthorization();
+    app.MapHealthChecks("/health", new HealthCheckOptions
+    {
+        ResponseWriter = async (context, report) =>
+        {
+            context.Response.ContentType = "application/json";
+            await context.Response.WriteAsJsonAsync(new
+            {
+                status = report.Status.ToString(),
+                totalDurationMs = report.TotalDuration.TotalMilliseconds
+            });
+        }
+    });
     app.MapControllers();
 
     app.Run();
@@ -213,6 +228,12 @@ static void ConfigureCors(IServiceCollection services)
             "ThirdPartyDemo",
             policy => policy.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin());
     });
+}
+
+static void ConfigureHealthChecks(IServiceCollection services)
+{
+    services.AddHealthChecks()
+        .AddCheck("self", () => HealthCheckResult.Healthy("API is running."));
 }
 
 public partial class Program;
